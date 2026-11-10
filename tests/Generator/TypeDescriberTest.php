@@ -30,8 +30,26 @@ class TypeDescriberTest extends TestCase
         $this->assertInstanceOf(Schema::class, $schema);
         $this->assertSame('object', $schema->type);
         $this->assertInstanceOf(AdditionalProperties::class, $schema->additionalProperties);
-        $this->assertSame('object', $schema->additionalProperties->type);
+        $this->assertNotSame('object', $schema->additionalProperties->type);
         $this->assertIsString(json_encode($schema));
+    }
+
+    public function testMixedTypeDoesNotAssumeObject(): void
+    {
+        $schema = $this->describe('mixed');
+
+        $this->assertInstanceOf(Schema::class, $schema);
+        $this->assertNotSame('object', $schema->type);
+        $this->assertIsString(json_encode($schema));
+    }
+
+    public function testMixedListLeavesItemTypeUnspecified(): void
+    {
+        $schema = $this->describe('mixed[]');
+
+        $this->assertSame('array', $schema->type);
+        $this->assertInstanceOf(Items::class, $schema->items);
+        $this->assertNotSame('object', $schema->items->type);
     }
 
     public function testGenericListCreatesTypedItems(): void
@@ -41,6 +59,16 @@ class TypeDescriberTest extends TestCase
         $this->assertSame('array', $schema->type);
         $this->assertInstanceOf(Items::class, $schema->items);
         $this->assertSame('integer', $schema->items->type);
+    }
+
+    public function testUntypedArrayDoesNotAssumeObjectItems(): void
+    {
+        $schema = $this->describe('array');
+
+        $this->assertSame('array', $schema->type);
+        $this->assertInstanceOf(Items::class, $schema->items);
+        $this->assertNotSame('object', $schema->items->type);
+        $this->assertIsString(json_encode($schema));
     }
 
     public function testNestedGenericMapCreatesNestedArraySchema(): void
@@ -99,6 +127,26 @@ class TypeDescriberTest extends TestCase
         $this->assertSame('object', $responses[0]->type);
         $this->assertInstanceOf(AdditionalProperties::class, $responses[0]->additionalProperties);
         $this->assertSame('integer', $responses[0]->additionalProperties->type);
+    }
+
+    public function testReturnTagWithMixedMapAllowsAnyValueType(): void
+    {
+        $responses = $this->generateResponsesFor('documentedMixedMapResponse');
+
+        $this->assertCount(1, $responses);
+        $this->assertSame('object', $responses[0]->type);
+        $this->assertInstanceOf(AdditionalProperties::class, $responses[0]->additionalProperties);
+        $this->assertNotSame('object', $responses[0]->additionalProperties->type);
+    }
+
+    public function testUntypedArrayReturnDoesNotAssumeObjectItems(): void
+    {
+        $responses = $this->generateResponsesFor('documentedUntypedArrayResponse');
+
+        $this->assertCount(1, $responses);
+        $this->assertSame('array', $responses[0]->type);
+        $this->assertInstanceOf(Items::class, $responses[0]->items);
+        $this->assertNotSame('object', $responses[0]->items->type);
     }
 
     public function testGenericArrayParameterIsGeneratedAsRequestObject(): void
@@ -409,6 +457,18 @@ class TypeDescriberTest extends TestCase
      * Map response.
      */
     public function documentedGenericMapResponse(): array
+    {
+        return [];
+    }
+
+    /** @return array An array with unspecified item types. */
+    public function documentedUntypedArrayResponse(): array
+    {
+        return [];
+    }
+
+    /** @return array<string, mixed> Map with values of any JSON type. */
+    public function documentedMixedMapResponse(): array
     {
         return [];
     }

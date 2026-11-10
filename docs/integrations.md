@@ -21,6 +21,20 @@ Will be parsed all application and modules controllers for inline and external a
 Options:
 - `bool $scrapeModules`, `bool $scrapeApplication` - scan modules or/and application controllers
 - `bool $scanControllerInlineActions`, `bool $scanControllerExternalActions` - scan inline or/and external actions in controllers
+- `bool $useActionMarshallerAsResult` - use an external action's `marshaller` class as the response schema instead of the action's `@return` type. Disabled by default.
+- `?string $marshallerBaseClass` - optionally identify a shared marshaller base class; when enabled, public implementation properties are excluded and `@property` tags describe the response fields.
+
+For example, configure the scraper when the marshaller's PHPDoc describes the serialized response:
+
+```php
+class ApiScraper extends Yii2CodeScraper
+{
+    public bool $useActionMarshallerAsResult = true;
+    public ?string $marshallerBaseClass = App\Components\Marshaller::class;
+}
+```
+
+The scraper reads the `marshaller` action property (or its action configuration override). Its value must be a loadable class name, an object instance, or a Yii object configuration containing `class`. The action return type remains the fallback when no marshaller can be resolved.
 
 ## Slim
 

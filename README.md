@@ -236,7 +236,7 @@ By default, they all are disabled.
 - Only query parameters supported (`url?param1=...&param2=...`) or body json parameters (`{data: 123`).
 - Only one response type supported - HTTP 200 response.
 - No support for parameters' / fields' / properties' `format`, `example` and other validators.
-- PHPDoc array maps (`array<K, V>`) and shapes (`array{...}`) are supported for endpoint parameters and responses. List-shape semantics and the rest of the Psalm/PHPStan type syntax are not fully supported yet.
+- PHPDoc array maps (`array<K, V>`) and shapes (`array{...}`) are supported for endpoint parameters and responses. A bare `array` leaves item details unspecified, and `mixed` does not assume an object; use a generic (`T[]`, `list<T>`, or `array<K, V>`) or shape when the payload structure is known. List-shape semantics and the rest of the Psalm/PHPStan type syntax are not fully supported yet.
 
 ## Tests
 

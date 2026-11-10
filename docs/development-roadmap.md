@@ -41,7 +41,7 @@ This roadmap is based on issues found while generating OpenAPI for a large Yii A
 
 ## P1 — Successful response types and reusable components
 
-- [ ] Agree on and apply response types across endpoints: `@return array` is not precise enough to distinguish an associative JSON object, list, map, or DTO array. For example, `support/addPoints` returns a map keyed by `sso_id`, whose values are statuses or errors, while generic `array` generates `type: array` with `items: object`.
+- [ ] Agree on and apply response types across endpoints: `@return array` is not precise enough to distinguish an associative JSON object, list, map, or DTO array. For example, `support/addPoints` returns a map keyed by `sso_id`, whose values are statuses or errors. A bare `array` now leaves its item schema unspecified instead of assuming `items: object`; endpoint contracts still need precise PHPDoc types and comparison with actual marshaller output.
 - [ ] Use precise supported types (DTOs/classes or array shapes after the type parser is complete) and compare schemas with actual marshaller output.
 - [ ] Separate request and response schemas. The same model/marshaller does not always describe both directions; currently responses are primarily generated from the return type/marshaller, while request bodies come from complex `@param` values.
 - [ ] Move reusable request/response models to `components.schemas` and reference them with `$ref`, including recursion and circular references. Classes and marshaller schemas are currently mostly expanded inline, duplicating contracts across API versions.
@@ -73,8 +73,8 @@ This roadmap is based on issues found while generating OpenAPI for a large Yii A
 ## Evidence from the current AG generation
 
 - A local full run created 64 YAML files but logged errors for 37 `novelty/select` variants and 26 `feed/getPolls` variants. The presence of YAML files alone does not guarantee endpoint completeness.
-- For `support/addPoints`, `@param array $sso_ids` generates `items: object`, although the implementation iterates over string user IDs.
-- For `support/addPoints`, the actual `@return array` is a map keyed by SSO ID, but OpenAPI declares an array of objects.
+- Historical generation for `support/addPoints` represented untyped arrays as `items: object`; untyped arrays now leave items unspecified, and `mixed` values are no longer constrained to objects.
+- Endpoint annotations such as the former untyped map example still require precise generic/shape PHPDoc to describe their real payload; the generator does not infer item or key types from runtime data.
 - `DefaultGenerator` catches errors for individual paths without necessarily returning a non-zero exit code. CI needs a separate completeness check even when the generator exits and writes specifications.
 
 ## Integration findings

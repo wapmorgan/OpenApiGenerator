@@ -2,6 +2,7 @@
 namespace wapmorgan\OpenApiGenerator\Integration;
 
 use ReflectionMethod;
+use wapmorgan\OpenApiGenerator\Generator\ClassDescriber;
 use wapmorgan\OpenApiGenerator\ReflectionsCollection;
 use wapmorgan\OpenApiGenerator\Scraper\Endpoint;
 use wapmorgan\OpenApiGenerator\Scraper\PathResultWrapper;
@@ -19,6 +20,10 @@ class Yii2CodeScraper extends ScraperSkeleton
     public bool $scrapeModules = true;
     public bool $scanControllerInlineActions = true;
     public bool $scanControllerExternalActions = true;
+    /** Use an action's configured marshaller as the endpoint response schema. */
+    public bool $useActionMarshallerAsResult = false;
+    /** Base class for marshallers whose PHPDoc @property tags define their output schema. */
+    public ?string $marshallerBaseClass = null;
     /** @var array<string>string[] Pairs of string-string to be replaced from module folder name and module path in URL */
     public array $replacesForModulePath = [];
 
@@ -554,6 +559,24 @@ class Yii2CodeScraper extends ScraperSkeleton
         array $controller_action_method,
         Endpoint $path
     ): void {
+        if (!$this->useActionMarshallerAsResult || !$actionClassReflection->hasProperty('marshaller')) {
+            return;
+        }
+
+        $action_properties = $actionClassReflection->getDefaultProperties();
+        $marshaller = $controller_action_method[2]['marshaller']
+            ?? $action_properties['marshaller']
+            ?? null;
+
+        if (is_array($marshaller)) {
+            $marshaller = $marshaller['class'] ?? null;
+        } elseif (is_object($marshaller)) {
+            $marshaller = get_class($marshaller);
+        }
+
+        if (is_string($marshaller) && class_exists($marshaller)) {
+            $path->result = $marshaller;
+        }
     }
 
     /**
@@ -573,9 +596,24 @@ class Yii2CodeScraper extends ScraperSkeleton
 
     public function getClassDescribingOptions(): array
     {
-        return array_merge(parent::getClassDescribingOptions(), [
+        $options = array_merge(parent::getClassDescribingOptions(), [
             \yii\db\ActiveRecord::class => [],
         ]);
+
+        if ($this->useActionMarshallerAsResult && $this->marshallerBaseClass !== null) {
+            $options[$this->marshallerBaseClass] = [
+                ClassDescriber::CLASS_PUBLIC_PROPERTIES => false,
+                ClassDescriber::CLASS_VIRTUAL_PROPERTIES => [
+                    'property' => [
+                        'enum' => true,
+                        'example' => true,
+                    ],
+                ],
+                ClassDescriber::CLASS_REDIRECTION_PROPERTY => 'schema',
+            ];
+        }
+
+        return $options;
     }
 
     /**

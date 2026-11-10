@@ -674,22 +674,26 @@ class TypeDescriber
         if ($typeSpecification === 'array') {
             $schema = new Schema([
                                      'type' => 'array',
-                                     'items' => new Items([
-                                                              'type' => 'object',
-                                                          ]),
+                                     // The element type is unknown; do not claim that every item is an object.
+                                     'items' => new Items([]),
                                  ]);
         }
+        // mixed can be any JSON value, so an unconstrained schema is more accurate than object.
+        else if ($typeSpecification === 'mixed') {
+            $schema = new Schema([]);
+        }
         // an object
-        else if (in_array($typeSpecification, ['stdclass', 'object', 'mixed'], true)) {
+        else if (in_array($typeSpecification, ['stdclass', 'object'], true)) {
             $schema = new Schema([
                                      'type' => 'object',
                                  ]);
         }
 
         if ($isIterableType) {
+            $items = $this->convertSchemaType($schema, Items::class);
             $schema = new Schema([
                                      'type' => 'array',
-                                     'items' => $schema,
+                                     'items' => $items,
                                  ]);
         }
 
