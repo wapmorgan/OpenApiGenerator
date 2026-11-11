@@ -33,7 +33,7 @@ This roadmap is based on issues found while generating OpenAPI for a large Yii A
 - [x] Document that header/cookie location tags describe the API contract but do not configure runtime binding.
 - [ ] Validate mismatches between PHP argument binding and declared header/cookie locations in framework integrations.
 - [ ] Consider native PHP attributes or integration metadata if PHPDoc location prefixes are not sufficient.
-- [ ] Make PHPDoc array types accurately represent the data. For example, `support/addPoints` uses `@param array $sso_ids` for a list of string user IDs, but the generated items are currently `object`; arrays of structures and maps are similarly often under-specified.
+- [ ] Make PHPDoc array types accurately represent the data. For example, an endpoint may use `@param array $identifiers` for a list of string IDs, but the generated items are currently `object`; arrays of structures and maps are similarly often under-specified.
 - [ ] Validate `@paramEnum`, `@paramFormat`, and `@paramExample` against existing parameters and their types; these custom tags currently use separate ad-hoc string parsing.
 - [ ] Support standard query-array serialization options (`style`, `explode`, `allowReserved`) and settle whether the `[]` suffix should be part of the wire name.
 - [x] Add location-specific tags for request values read directly from the Request when they are not method arguments.
@@ -41,7 +41,7 @@ This roadmap is based on issues found while generating OpenAPI for a large Yii A
 
 ## P1 — Successful response types and reusable components
 
-- [ ] Agree on and apply response types across endpoints: `@return array` is not precise enough to distinguish an associative JSON object, list, map, or DTO array. For example, `support/addPoints` returns a map keyed by `sso_id`, whose values are statuses or errors. A bare `array` now leaves its item schema unspecified instead of assuming `items: object`; endpoint contracts still need precise PHPDoc types and comparison with actual marshaller output.
+- [ ] Agree on and apply response types across endpoints: `@return array` is not precise enough to distinguish an associative JSON object, list, map, or DTO array. Some endpoints return maps from identifiers to statuses or errors. A bare `array` now leaves its item schema unspecified instead of assuming `items: object`; endpoint contracts still need precise PHPDoc types and comparison with actual marshaller output.
 - [ ] Use precise supported types (DTOs/classes or array shapes after the type parser is complete) and compare schemas with actual marshaller output.
 - [ ] Separate request and response schemas. The same model/marshaller does not always describe both directions; currently responses are primarily generated from the return type/marshaller, while request bodies come from complex `@param` values.
 - [ ] Move reusable request/response models to `components.schemas` and reference them with `$ref`, including recursion and circular references. Classes and marshaller schemas are currently mostly expanded inline, duplicating contracts across API versions.
@@ -51,7 +51,7 @@ This roadmap is based on issues found while generating OpenAPI for a large Yii A
 
 - [ ] Support multiple `@OA\Response` declarations/status codes and mapping exceptions to error response schemas.
 - [ ] Define an explicit error contract: exception/type, error code, HTTP status, body structure, and conditions. `@throws` currently does not contribute to responses; an endpoint generally gets only a `200` response from `@return`.
-- [ ] Compare generated responses with actual application behavior. AG uses a shared `AgApiResponse` containing `errorCode`, `errorMessage`, `errorTitle`, request ID, and other fields; business errors can be encoded inside this wrapper. Describe success and error branches explicitly rather than assuming that the wrapper represents only success.
+- [ ] Compare generated responses with actual application behavior. Integrations may use a shared response wrapper containing error codes, messages, request IDs, and other fields; business errors can be encoded inside this wrapper. Describe success and error branches explicitly rather than assuming that the wrapper represents only success.
 - [ ] Allow endpoints to describe multiple success variants, bodyless responses (204/void), raw responses, and different content types without inventing a JSON schema.
 - [ ] Verify that each documented `@throws` maps to a response and exclude exceptions that cannot reach the client.
 
@@ -72,9 +72,9 @@ This roadmap is based on issues found while generating OpenAPI for a large Yii A
 
 ## Evidence from the current AG generation
 
-- A local full run created 64 YAML files but logged errors for 37 `novelty/select` variants and 26 `feed/getPolls` variants. The presence of YAML files alone does not guarantee endpoint completeness.
-- Historical generation for `support/addPoints` represented untyped arrays as `items: object`; untyped arrays now leave items unspecified, and `mixed` values are no longer constrained to objects.
-- Endpoint annotations such as the former untyped map example still require precise generic/shape PHPDoc to describe their real payload; the generator does not infer item or key types from runtime data.
+- A local full run created dozens of YAML files but logged errors for multiple endpoint variants. The presence of YAML files alone does not guarantee endpoint completeness.
+- Historical generation represented untyped arrays as `items: object`; untyped arrays now leave items unspecified, and `mixed` values are no longer constrained to objects.
+- Untyped map annotations still require precise generic/shape PHPDoc to describe their payload; the generator does not infer item or key types from runtime data.
 - `DefaultGenerator` catches errors for individual paths without necessarily returning a non-zero exit code. CI needs a separate completeness check even when the generator exits and writes specifications.
 
 ## Integration findings
