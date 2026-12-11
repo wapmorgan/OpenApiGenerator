@@ -16,6 +16,7 @@ use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use wapmorgan\OpenApiGenerator\Generator\DefaultGenerator;
 use wapmorgan\OpenApiGenerator\Generator\GeneratorResultSpecification;
+use wapmorgan\OpenApiGenerator\Scraper\Endpoint;
 use wapmorgan\OpenApiGenerator\ScraperSkeleton;
 
 class GenerateCommand extends BasicCommand
@@ -155,7 +156,8 @@ class GenerateCommand extends BasicCommand
             if ($pathFilter !== null && fnmatch($pathFilter, $path->path) === false) {
                 continue;
             }
-            foreach (['get', 'post'] as $method) {
+            foreach (Endpoint::HTTP_METHODS as $httpMethod) {
+                $method = strtolower($httpMethod);
                 if (!isset($path->{$method}) || $path->{$method} === \OpenApi\Annotations\UNDEFINED) {
                     continue;
                 }
@@ -297,7 +299,7 @@ class GenerateCommand extends BasicCommand
                     }
                 } else if ($schema->type !== \OpenApi\UNDEFINED) {
                     $tableRows[] = [
-                        $prefix . $schema->property,
+                        $prefix . ($schema instanceof Property ? $schema->property : ''),
                         ($schema->nullable === true ? '?' : null) . $schema->type,
                         $schema_description
                     ];

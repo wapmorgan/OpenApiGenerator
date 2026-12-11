@@ -449,12 +449,14 @@ class DefaultGenerator extends ErrorableObject
                 $this->settings[self::TREAT_COMPLEX_ARGUMENTS_AS_BODY]
             );
 
-            // if request has body and method set to GET, change it to POST
-            if ($path_request_body !== null
-                && $this->settings[self::CHANGE_GET_TO_POST_FOR_COMPLEX_PARAMETERS]
-                && strcasecmp($resultPath->httpMethod, 'get') === 0) {
-                $this->notice('Http method of ' . $resultPath->id . ' changed from "' . $resultPath->httpMethod . '" to "post" because of its request body', self::NOTICE_INFO);
-                $resultPath->httpMethod = 'post';
+            if ($path_request_body !== null && strcasecmp($resultPath->httpMethod, 'get') === 0) {
+                if ($resultPath->hasExplicitHttpMethod) {
+                    $this->notice('Omitting request body for ' . $resultPath->id . ' because GET is explicitly declared', self::NOTICE_WARNING);
+                    $path_request_body = null;
+                } elseif ($this->settings[self::CHANGE_GET_TO_POST_FOR_COMPLEX_PARAMETERS]) {
+                    $this->notice('Http method of ' . $resultPath->id . ' changed from "' . $resultPath->httpMethod . '" to "post" because of its request body', self::NOTICE_INFO);
+                    $resultPath->httpMethod = 'post';
+                }
             }
         }
 

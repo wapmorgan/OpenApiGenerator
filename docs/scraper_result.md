@@ -22,7 +22,8 @@ As you can see, a lot of them is similar to [original OpenApi 3 blocks](https://
 Basically, you can only fill `$endpoints` with `Endpoint` instances. It has following properties:
 
 - `string $id` - original ID of endpoint (the part of URL after server URL part).
-- `string $httpMethod = 'GET'` - HTTP-method applicable for this endpoint. **Few methods is not supported now**.
+- `string $httpMethod = 'GET'` - the HTTP method for this endpoint.
+- `bool $hasExplicitHttpMethod = false` - set by the Yii2 scraper for a valid `@httpMethod` declaration. An explicit GET keeps its method and omits any generated request body.
 - `callable $callback` - callback for this endpoint. Possible types for callback:
     * `[class, method]` - controller method
     This callback will be scanned and used to generate:
