@@ -5,6 +5,8 @@ use wapmorgan\OpenApiGenerator\InitableObject;
 
 class Endpoint extends InitableObject
 {
+    public const HTTP_METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS', 'TRACE'];
+
     /**
      * @var string Endpoint ID. Should be unique of all endpoints
      */
@@ -24,6 +26,9 @@ class Endpoint extends InitableObject
      * @var string HTTP method for endpoint
      */
     public $httpMethod = 'GET';
+
+    /** Whether the HTTP method was explicitly declared for this endpoint. */
+    public bool $hasExplicitHttpMethod = false;
 
     /**
      * @var callable Callback that this endpoint reacts

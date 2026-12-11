@@ -135,6 +135,7 @@ class Yii2CodeScraper extends ScraperSkeleton
                             $path->id = $action_endpoint;
                         }
 
+                        $this->applyHttpMethodFromDoc($path, (string)$action_doc);
                         $specification->endpoints[] = $path;
                     } catch (\Exception $e) {
                         $this->error('Error during working on '.($controller_configuration['controllerId'] !== 'default'
@@ -326,6 +327,32 @@ class Yii2CodeScraper extends ScraperSkeleton
 
         $response_content_type = trim($response_content_type);
         return $response_content_type !== '' ? $response_content_type : $defaultContentType;
+    }
+
+    private function applyHttpMethodFromDoc(Endpoint $endpoint, string $doc): void
+    {
+        if (strpos($doc, '@httpMethod') === false) {
+            return;
+        }
+
+        // Match only directive lines, independently of other PHPDoc tags.
+        $comment = substr($doc, 3, -2);
+        $count = preg_match_all('/^\h*\*?\h*@httpMethod(?:\h+([^\r\n]*))?\r?$/m', $comment, $tags);
+        if (!$count) {
+            return;
+        }
+
+        $method = strtoupper(trim($tags[1][0]));
+        if ($count !== 1 || !in_array($method, Endpoint::HTTP_METHODS, true)) {
+            $this->notice(
+                'Invalid @httpMethod for ' . $endpoint->id . '. Expected exactly one of ' . implode(', ', Endpoint::HTTP_METHODS),
+                self::NOTICE_WARNING
+            );
+            return;
+        }
+
+        $endpoint->httpMethod = $method;
+        $endpoint->hasExplicitHttpMethod = true;
     }
 
     /**

@@ -11,7 +11,7 @@ This roadmap is based on issues found while generating OpenAPI for a large Yii A
 - [x] Add PHPUnit regressions for generic maps and lists, nested array schemas, shapes, property unions, and complete endpoint return-tag parsing.
 - [x] Support location prefixes in `@param`: `[path]`, `[query]`, `[header]`, `[cookie]`, and `[body]`, including wire-name overrides such as `[header:X-Request-Id]`.
 - [x] Retain the backward-compatible fallback: without a prefix, primitive types are query parameters, while complex types become JSON body fields when the corresponding setting is enabled.
-- [x] Treat a single explicit body argument as the entire request-body schema and combine multiple body arguments into an object; when `CHANGE_GET_TO_POST_FOR_COMPLEX_PARAMETERS` is enabled, a GET endpoint with a request body is generated as POST.
+- [x] Treat a single explicit body argument as the entire request-body schema and combine multiple body arguments into an object. When `CHANGE_GET_TO_POST_FOR_COMPLEX_PARAMETERS` is enabled, the default GET with a request body is generated as POST.
 - [x] Recognize path placeholders containing `_`, digits, and hyphens; always mark path parameters as required.
 - [x] Fall back to native PHP parameter types when `@param` is absent; preserve literal defaults and do not mistake non-null defaults for nullable values.
 - [x] Add location-specific tags `@queryParam`, `@pathParam`, `@headerParam`, `@cookieParam`, and `@bodyParam` for `run()` arguments and external Request values.
